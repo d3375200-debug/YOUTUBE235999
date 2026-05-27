@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЧЕКУШКА — КУЛЬТ 0.25</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Russo+One&family=Unbounded:wght@400;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c518;
+    --red: #c0392b;
+    --dark: #0a0a0a;
+    --cream: #f9f3e3;
+    --glass: rgba(245,197,24,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Russo One', sans-serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #2a1a00 0%, #0a0a0a 70%);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(100px, 22vw, 260px);
+    line-height: 0.85;
+    text-align: center;
+    color: var(--gold);
+    text-shadow:
+      0 0 60px rgba(245,197,24,0.4),
+      0 0 120px rgba(245,197,24,0.2),
+      4px 4px 0 var(--red);
+    letter-spacing: -2px;
+    animation: flicker 4s infinite;
+  }
+
+  @keyframes flicker {
+    0%,95%,97%,100% { opacity: 1; }
+    96% { opacity: 0.85; }
+  }
+
+  .hero-sub {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(12px, 2.5vw, 22px);
+    letter-spacing: 0.4em;
+    color: var(--cream);
+    opacity: 0.6;
+    margin-top: 16px;
+    text-transform: uppercase;
+  }
+
+  .hero-badge {
+    margin-top: 40px;
+    border: 2px solid var(--gold);
+    padding: 12px 36px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    animation: pulse-border 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 0 0 rgba(245,197,24,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(245,197,24,0); }
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    opacity: 0.3;
+    animation: bob 2s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+  /* PHOTOS GRID */
+  .section {
+    padding: 80px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(50px, 8vw, 100px);
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 60px;
+    position: relative;
+  }
+
+  .section-title::after {
+    content: '';
+    display: block;
+    width: 120px;
+    height: 4px;
+    background: var(--red);
+    margin: 12px auto 0;
+  }
+
+  /* Photo grid using Unsplash vodka images */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .photo-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(245,197,24,0.2);
+    aspect-ratio: 3/4;
+    background: #111;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .photo-card:hover {
+    transform: scale(1.03) rotate(-0.5deg);
+    box-shadow: 0 0 40px rgba(245,197,24,0.3), 0 0 80px rgba(192,57,43,0.15);
+    z-index: 2;
+  }
+
+  .photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(20%) contrast(1.1);
+    transition: filter 0.3s;
+  }
+
+  .photo-card:hover img {
+    filter: sepia(0%) contrast(1.2) saturate(1.1);
+  }
+
+  .photo-card .caption {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    padding: 16px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.85));
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+
+  .photo-card.big {
+    grid-column: span 2;
+    aspect-ratio: 16/9;
+  }
+
+  /* Floating bottles SVG */
+  .bottles-float {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    padding: 40px 0;
+  }
+
+  .bottle-svg {
+    animation: float-bottle 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(245,197,24,0.4));
+  }
+  .bottle-svg:nth-child(2) { animation-delay: 0.5s; }
+  .bottle-svg:nth-child(3) { animation-delay: 1s; }
+  .bottle-svg:nth-child(4) { animation-delay: 1.5s; }
+  .bottle-svg:nth-child(5) { animation-delay: 2s; }
+
+  @keyframes float-bottle {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-20px) rotate(2deg); }
+  }
+
+  /* RAP SECTION */
+  .rap-section {
+    background: linear-gradient(135deg, #0f0000 0%, #0a0a0a 40%, #0f0800 100%);
+    border-top: 3px solid var(--red);
+    border-bottom: 3px solid var(--red);
+    padding: 100px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rap-section::before {
+    content: '🎤';
+    position: absolute;
+    font-size: 300px;
+    top: -40px; right: -40px;
+    opacity: 0.04;
+  }
+
+  .rap-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(50px, 8vw, 90px);
+    color: var(--red);
+    text-align: center;
+    margin-bottom: 60px;
+    text-shadow: 0 0 40px rgba(192,57,43,0.5);
+    letter-spacing: 0.05em;
+  }
+
+  .rap-card {
+    max-width: 900px;
+    margin: 0 auto;
+    background: rgba(245,197,24,0.04);
+    border: 1px solid rgba(245,197,24,0.15);
+    border-left: 5px solid var(--gold);
+    padding: 50px 60px;
+    position: relative;
+  }
+
+  .rap-text {
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(16px, 2.2vw, 22px);
+    line-height: 2;
+    color: var(--cream);
+    white-space: pre-line;
+  }
+
+  .rap-text .hook {
+    color: var(--gold);
+    font-size: 1.3em;
+    display: block;
+    text-align: center;
+    letter-spacing: 0.08em;
+    margin: 20px 0;
+    text-shadow: 0 0 20px rgba(245,197,24,0.5);
+  }
+
+  .rap-text .verse {
+    opacity: 0.85;
+  }
+
+  /* Marquee */
+  .marquee-wrap {
+    overflow: hidden;
+    background: var(--gold);
+    padding: 14px 0;
+    white-space: nowrap;
+  }
+
+  .marquee-inner {
+    display: inline-block;
+    animation: marquee 12s linear infinite;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .marquee-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.2em;
+    color: var(--dark);
+    margin-right: 60px;
+  }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin: 60px 0;
+    background: rgba(245,197,24,0.1);
+  }
+
+  .stat-item {
+    background: var(--dark);
+    padding: 50px 20px;
+    text-align: center;
+    border: 1px solid rgba(245,197,24,0.1);
+    transition: background 0.3s;
+  }
+
+  .stat-item:hover { background: rgba(245,197,24,0.07); }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    opacity: 0.5;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 60px 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    opacity: 0.2;
+    text-transform: uppercase;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    .photo-card.big { grid-column: span 2; aspect-ratio: 4/3; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .rap-card { padding: 30px 24px; }
+  }
+
+  @media (max-width: 480px) {
+    .photo-grid { grid-template-columns: 1fr; }
+    .photo-card.big { grid-column: span 1; aspect-ratio: 3/4; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-title">ЧЕКУШКА</div>
+  <div class="hero-sub">священные 250 мл</div>
+  <div class="hero-badge">⬛ 0.25 Л ⬛ ЛЕГЕНДА ⬛</div>
+  <div class="scroll-hint">↓ ЛИСТАЙ ВНИЗ ↓</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span class="marquee-text">ЧЕКУШКА</span>
+    <span class="marquee-text">•</span>
+    <span class="marquee-text">250 МЛ ЧИСТОЙ ИСТИНЫ</span>
+    <span class="marquee-text">•</span>
+    <span class="marquee-text">ЧЕТВЕРТЬ ПОЛУЛИТРА</span>
+    <span class="marquee-text">•</span>
+    <span class="marquee-text">СИМВОЛ ЭПОХИ</span>
+    <span class="marquee-text">•</span>
+    <span class="marquee-text">ЧЕКУШКА</span>
+    <span class="marquee-text">•</span>
+    <span class="marquee-text">250 МЛ ЧИСТОЙ ИСТИНЫ</span>
+    <span class="marquee-text">•</span>
+    <span class="marquee-text">ЧЕТВЕРТЬ ПОЛУЛИТРА</span>
+    <span class="marquee-text">•</span>
+    <span class="marquee-text">СИМВОЛ ЭПОХИ</span>
+    <span class="marquee-text">•</span>
+  </div>
+</div>
+
+<!-- ГАЛЕРЕЯ -->
+<section class="section">
+  <h2 class="section-title">ГАЛЕРЕЯ</h2>
+  <div class="photo-grid">
+    <div class="photo-card big">
+      <img src="https://images.unsplash.com/photo-1569529465841-dfecdab7503b?w=800&q=80" alt="водка">
+      <div class="caption">КЛАССИКА ЖАНРА</div>
+    </div>
+    <div class="photo-card">
+      <img src="https://images.unsplash.com/photo-1527281400683-1aae777175f8?w=500&q=80" alt="бутылка">
+      <div class="caption">ЗИМНИЙ ВАРИАНТ</div>
+    </div>
+    <div class="photo-card">
+      <img src="https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?w=500&q=80" alt="стакан">
+      <div class="caption">В РЮМКАХ</div>
+    </div>
+    <div class="photo-card">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80" alt="алкоголь">
+      <div class="caption">НАТЮРМОРТ</div>
+    </div>
+    <div class="photo-card">
+      <img src="https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?w=500&q=80" alt="бар">
+      <div class="caption">МЕСТО СИЛЫ</div>
+    </div>
+    <div class="photo-card big">
+      <img src="https://images.unsplash.com/photo-1516997121675-4c2d1684aa3e?w=800&q=80" alt="алкоголь">
+      <div class="caption">КУЛЬТОВЫЙ ПРЕДМЕТ</div>
+    </div>
+  </div>
+
+  <!-- SVG Bottle illustrations -->
+  <div class="bottles-float" style="margin-top:80px;">
+    <!-- Bottle SVG x5 -->
+    <svg class="bottle-svg" width="60" height="140" viewBox="0 0 60 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="0" width="16" height="20" rx="3" fill="#f5c518" opacity="0.9"/>
+      <rect x="24" y="4" width="12" height="12" rx="1" fill="#0a0a0a" opacity="0.3"/>
+      <path d="M18 20 Q10 35 10 55 L10 120 Q10 135 30 135 Q50 135 50 120 L50 55 Q50 35 42 20 Z" fill="#c8e6c9" opacity="0.7"/>
+      <path d="M18 20 Q10 35 10 55 L10 120 Q10 135 30 135 Q50 135 50 120 L50 55 Q50 35 42 20 Z" fill="url(#bottlegrad)" opacity="0.8"/>
+      <rect x="18" y="72" width="24" height="16" rx="2" fill="white" opacity="0.9"/>
+      <text x="30" y="84" text-anchor="middle" font-size="7" font-family="sans-serif" fill="#c0392b" font-weight="bold">ЧЕК</text>
+      <defs>
+        <linearGradient id="bottlegrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.3)"/>
+          <stop offset="50%" stop-color="rgba(255,255,255,0)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0.2)"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <svg class="bottle-svg" width="60" height="140" viewBox="0 0 60 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="0" width="16" height="20" rx="3" fill="#f5c518" opacity="0.9"/>
+      <path d="M18 20 Q10 35 10 55 L10 120 Q10 135 30 135 Q50 135 50 120 L50 55 Q50 35 42 20 Z" fill="#bbdefb" opacity="0.7"/>
+      <rect x="18" y="72" width="24" height="16" rx="2" fill="white" opacity="0.9"/>
+      <text x="30" y="84" text-anchor="middle" font-size="7" font-family="sans-serif" fill="#c0392b" font-weight="bold">ЧЕК</text>
+    </svg>
+    <svg class="bottle-svg" width="60" height="140" viewBox="0 0 60 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="0" width="16" height="20" rx="3" fill="#f5c518" opacity="0.9"/>
+      <path d="M18 20 Q10 35 10 55 L10 120 Q10 135 30 135 Q50 135 50 120 L50 55 Q50 35 42 20 Z" fill="#e8f5e9" opacity="0.7"/>
+      <rect x="18" y="72" width="24" height="16" rx="2" fill="white" opacity="0.9"/>
+      <text x="30" y="84" text-anchor="middle" font-size="7" font-family="sans-serif" fill="#c0392b" font-weight="bold">ЧЕК</text>
+    </svg>
+    <svg class="bottle-svg" width="60" height="140" viewBox="0 0 60 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="0" width="16" height="20" rx="3" fill="#f5c518" opacity="0.9"/>
+      <path d="M18 20 Q10 35 10 55 L10 120 Q10 135 30 135 Q50 135 50 120 L50 55 Q50 35 42 20 Z" fill="#fff9c4" opacity="0.7"/>
+      <rect x="18" y="72" width="24" height="16" rx="2" fill="white" opacity="0.9"/>
+      <text x="30" y="84" text-anchor="middle" font-size="7" font-family="sans-serif" fill="#c0392b" font-weight="bold">ЧЕК</text>
+    </svg>
+    <svg class="bottle-svg" width="60" height="140" viewBox="0 0 60 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="0" width="16" height="20" rx="3" fill="#f5c518" opacity="0.9"/>
+      <path d="M18 20 Q10 35 10 55 L10 120 Q10 135 30 135 Q50 135 50 120 L50 55 Q50 35 42 20 Z" fill="#f8bbd0" opacity="0.7"/>
+      <rect x="18" y="72" width="24" height="16" rx="2" fill="white" opacity="0.9"/>
+      <text x="30" y="84" text-anchor="middle" font-size="7" font-family="sans-serif" fill="#c0392b" font-weight="bold">ЧЕК</text>
+    </svg>
+  </div>
+</section>
+
+<!-- STATS -->
+<div style="background: rgba(245,197,24,0.03); border-top:1px solid rgba(245,197,24,0.1); border-bottom:1px solid rgba(245,197,24,0.1);">
+  <div class="section">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-num">250</span>
+        <div class="stat-label">миллилитров</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">40°</span>
+        <div class="stat-label">градусов</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">¼</span>
+        <div class="stat-label">от полулитра</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">∞</span>
+        <div class="stat-label">легендарность</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- РЭП -->
+<section class="rap-section">
+  <h2 class="rap-title">🎤 РЭП ПРО ЧЕКУШКУ 🎤</h2>
+  <div class="rap-card">
+    <div class="rap-text">
+<span class="hook">[ HOOK ]
+ЧЕКУШКА, ЧЕКУШКА —
+ДВЕСТИ ПЯТЬДЕСЯТ,
+МАЛЕНЬКАЯ БУТЫЛКА,
+НО БОЛЬШОЙ МАСШТАБ</span>
+
+<span class="verse">[ КУПЛЕТ 1 ]
+С утра открываю холодильник — там стоит она,
+Четверть литра счастья, жизнь начинается опять.
+Не поллитра, не литруха — только чекушка моя,
+Маленький размер, но в ней — целая судьба.
+
+Кто придумал эту меру? Настоящий гений был,
+Ровно столько, чтоб не много, ровно столько, чтоб в кайф.
+Мерзавчик — слишком мало, поллитра — перебор,
+А чекушка — это баланс, это вечный договор.</span>
+
+<span class="hook">[ HOOK ]
+ЧЕКУШКА, ЧЕКУШКА —
+ДВЕСТИ ПЯТЬДЕСЯТ,
+МАЛЕНЬКАЯ БУТЫЛКА,
+НО БОЛЬШОЙ МАСШТАБ</span>
+
+<span class="verse">[ КУПЛЕТ 2 ]
+В кармане умещается, в сумке не гремит,
+На морозе согревает, летом холодит.
+Прозрачная, как истина, простая, как судьба,
+Чекушка — это классика, чекушка — это да.
+
+Пушкин пил бы чекушку, Есенин — точно да,
+Гагарин взял бы в космос, если б знал тогда.
+Это не просто водка — это целый культ,
+Двести пятьдесят миллилитров — мировой инстинкт.</span>
+
+<span class="hook">[ OUTRO ]
+ЧЕКУШКА — ИКОНА ЭПОХИ
+ЧЕКУШКА — ОТВЕТ НА ВОПРОСЫ
+ЧЕКУШКА — ОТ ТАЙГИ ДО МОСКВЫ
+ЧЕКУШКА — МЫ С ТОБОЙ, ТЫ С НАМИ</span>
+    </div>
+  </div>
+</section>
+
+<!-- SECOND MARQUEE -->
+<div class="marquee-wrap" style="background: var(--red);">
+  <div class="marquee-inner">
+    <span class="marquee-text" style="color:#fff;">ЧЕКУШКА — ИКОНА</span>
+    <span class="marquee-text" style="color:#fff;">⬛</span>
+    <span class="marquee-text" style="color:#fff;">250 МЛ ЛЕГЕНДЫ</span>
+    <span class="marquee-text" style="color:#fff;">⬛</span>
+    <span class="marquee-text" style="color:#fff;">КУЛЬТОВАЯ БУТЫЛКА</span>
+    <span class="marquee-text" style="color:#fff;">⬛</span>
+    <span class="marquee-text" style="color:#fff;">СДЕЛАНО В RUSSIA</span>
+    <span class="marquee-text" style="color:#fff;">⬛</span>
+    <span class="marquee-text" style="color:#fff;">ЧЕКУШКА — ИКОНА</span>
+    <span class="marquee-text" style="color:#fff;">⬛</span>
+    <span class="marquee-text" style="color:#fff;">250 МЛ ЛЕГЕНДЫ</span>
+    <span class="marquee-text" style="color:#fff;">⬛</span>
+    <span class="marquee-text" style="color:#fff;">КУЛЬТОВАЯ БУТЫЛКА</span>
+    <span class="marquee-text" style="color:#fff;">⬛</span>
+    <span class="marquee-text" style="color:#fff;">СДЕЛАНО В RUSSIA</span>
+    <span class="marquee-text" style="color:#fff;">⬛</span>
+  </div>
+</div>
+
+<footer>
+  © 2024 ЧЕКУШКА КУЛЬТ — ВСЕ ПРАВА ЗАЩИЩЕНЫ ТРАДИЦИЕЙ
+</footer>
+
+</body>
+</html>
